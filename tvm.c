@@ -29,6 +29,7 @@ Tvm2::Tvm2()
    // config
 
    timeout = 30;
+   saveXml = no;
 }
 
 Tvm2::~Tvm2()
@@ -159,6 +160,8 @@ int Tvm2::atConfigItem(const char* Name, const char* Value)
 {
    if (!strcasecmp(Name, "Timeout"))
       timeout = atoi(Value);
+   else if (!strcasecmp(Name, "saveXml"))
+      saveXml = atoi(Value) == 1;
    else
       return fail;
 
@@ -191,11 +194,11 @@ int Tvm2::ready()
 //***************************************************************************
 // Process
 // - Datei von TVM holen (sofern aktualisiert, noch nicht geholt oder fullupdate)
-//    Erkennung der Aktualisierung erfolgt über die 'fileref' Tabelle
-// - XSLT Konvertierung durchführen
+//    Erkennung der Aktualisierung erfolgt ï¿½ber die 'fileref' Tabelle
+// - XSLT Konvertierung durchfï¿½hren
 // - Resultat je zugeordnetem Kanal in der 'events'
 //    Tabelle speichern/ aktualisieren incl. der 'fileref'
-// - Neue 'fileref' in die 'fileref' Tabelle übernehmen
+// - Neue 'fileref' in die 'fileref' Tabelle ï¿½bernehmen
 //    -> damit ist die Verarbeitung quittiert
 //***************************************************************************
 
@@ -774,11 +777,14 @@ int Tvm2::createXml(const char* extid, MemoryStruct* xmlData)
 
    xmlBuf += "</Export>\n";
 
-   xmlData->size = xmlBuf.length()+TB;
-   xmlData->memory = (char*)malloc(xmlData->size);
+   // size without the terminating zero, otherwise libxml2 (>= 2.13) reports
+   //   'Extra content at the end of the document' for the trailing '\0'
+
+   xmlData->size = xmlBuf.length();
+   xmlData->memory = (char*)malloc(xmlData->size+TB);
    strcpy(xmlData->memory, xmlBuf.c_str());
 
-   if (EpgdConfig.storeXmlToFs)
+   if (saveXml || EpgdConfig.storeXmlToFs)
    {
       asprintf(&filename, "%s.xml", extid);
       obj->storeToFs(xmlData, filename, getSource());

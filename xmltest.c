@@ -273,8 +273,11 @@ int createXml(const char* extid, MemoryStruct* xmlData)
    
    xmlBuf += "</Export>\n";
 
-   xmlData->size = xmlBuf.length()+TB;
-   xmlData->memory = (char*)malloc(xmlData->size);
+   // size without the terminating zero, otherwise libxml2 (>= 2.13) reports
+   //   'Extra content at the end of the document' for the trailing '\0'
+
+   xmlData->size = xmlBuf.length();
+   xmlData->memory = (char*)malloc(xmlData->size+TB);
    strcpy(xmlData->memory, xmlBuf.c_str());
 
    asprintf(&filename, "%s.xml", extid);

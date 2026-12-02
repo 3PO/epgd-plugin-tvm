@@ -52,6 +52,7 @@ class Tvm2 : public Plugin
       // config
 
       int timeout;
+      int saveXml;
 };
 
 // TVM specific stuff

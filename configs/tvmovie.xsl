@@ -22,72 +22,53 @@
 
 	<xsl:attribute name="id"><xsl:value-of select="SendungID"/></xsl:attribute>
 
-<!--
--->
-
 	<starttime>
 	    <xsl:call-template name="date2UTC"><xsl:with-param name="date" select="translate(Beginn,' ','T')"/></xsl:call-template>
 	</starttime>
 
-        <duration><xsl:value-of select="translate(Dauer, ' ', '') * 60"/></duration>
-
+	<duration><xsl:value-of select="translate(Dauer, ' ', '') * 60"/></duration>
 
 	<xsl:if test="string-length(VPS)"><vps><xsl:value-of select="date:seconds(translate(VPS,' ','T'))"/></vps></xsl:if>
 
 
-	<title><xsl:value-of select="Titel"/></title>
+	<title><xsl:value-of select='translate(Titel, "–’", "-&apos;")'/></title>
 
 	<xsl:if test="string-length(Originaltitel)"><shorttext><xsl:value-of select="Originaltitel"/></shorttext></xsl:if>
 
-        <xsl:if test="string-length(Herstellungsjahr)"><year><xsl:value-of select="substring(translate(Herstellungsjahr, ' ', ''), 1, 10)"/></year></xsl:if>
+	<xsl:if test="string-length(Herstellungsjahr)"><year><xsl:value-of select="substring(translate(Herstellungsjahr, ' ', ''), 1, 10)"/></year></xsl:if>
+
 	<xsl:if test="string-length(Herstellungsland)"><country><xsl:value-of select="Herstellungsland"/></country></xsl:if>
 
 
-        <xsl:choose>
-            <xsl:when test="Bewertung = 5">
-                <tipp>GoldTipp</tipp>
-            </xsl:when>
-            <xsl:when test="Bewertung = 4">
-                <tipp>TagesTipp</tipp>
-            </xsl:when>
-            <xsl:when test="Bewertung = 3">
-                <tipp>TopTipp</tipp>
-            </xsl:when>
-        </xsl:choose>
-
-
-	<xsl:if test="string-length(Bewertung) and Bewertung &gt; 0 and Bewertung &lt; 6"><numrating><xsl:value-of select="Bewertung"/></numrating></xsl:if>
-
-
-        <xsl:choose>
-            <xsl:when test="Bewertung = 5">
-                <txtrating>Einer der besten Filme aller Zeiten</txtrating>
-            </xsl:when>
-            <xsl:when test="Bewertung = 4">
-                <txtrating>Sehr empfehlenswert</txtrating>
-            </xsl:when>
-            <xsl:when test="Bewertung = 3">
-                <txtrating>Empfehlenswert</txtrating>
-            </xsl:when>
-            <xsl:when test="Bewertung = 2">
-                <txtrating>Eher durchschnittlich</txtrating>
-            </xsl:when>
-            <xsl:when test="Bewertung = 1">
-                <txtrating>Eher uninteressant</txtrating>
-            </xsl:when>
-        </xsl:choose>
-
-
-        <xsl:variable name="rating">
-            <xsl:call-template name="Bewertungen">
-                <xsl:with-param name="str" select="concat(Bewertungen,';')"/>
-            </xsl:call-template>
+        <xsl:variable name="tipp">
+            <xsl:choose>
+                <xsl:when test="Bewertung = 4">TagesTipp</xsl:when>
+                <xsl:when test="Bewertung = 3">TopTipp</xsl:when>
+                <xsl:when test="Bewertung = 2">Tipp</xsl:when>
+            </xsl:choose>
         </xsl:variable>
 
-        <xsl:if test="string-length($rating)">
-            <rating>
-                <xsl:value-of select="$rating" />
-            </rating>
+        <xsl:if test="string($tipp) != ''">
+            <tipp><xsl:value-of select="$tipp"/></tipp>
+        </xsl:if>
+
+        <xsl:variable name="kurzkritik" select="normalize-space(Kurzkritik)"/>
+        <xsl:variable name="hatSterne" select="contains($kurzkritik, 'Sterne')"/>
+        <xsl:variable name="sterne" select="number(substring-before($kurzkritik, ' von'))"/>
+
+        <txtrating>
+            <xsl:if test="string($tipp) != '' and $hatSterne">
+                <xsl:choose>
+                    <xsl:when test="$sterne = 5">Sehr empfehlenswert</xsl:when>
+                    <xsl:when test="$sterne = 4">Empfehlenswert</xsl:when>
+                    <xsl:when test="$sterne = 3">Eher durchschnittlich</xsl:when>
+                </xsl:choose>
+            </xsl:if>
+        </txtrating>
+
+        <xsl:if test="$hatSterne and not(Bewertung = 0 or Bewertung = 6)
+                      and $sterne &gt;= 1 and $sterne &lt;= 5 and $sterne = floor($sterne)">
+            <numrating><xsl:value-of select="$sterne - 1"/></numrating>
         </xsl:if>
 
 
@@ -96,9 +77,6 @@
             <xsl:with-param name="default" select="Kategorietext" />
         </xsl:call-template>
 
-<!--
-	<xsl:if test="string-length(Keywords)"><topic><xsl:value-of select="Keywords"/></topic></xsl:if>
--->
 
         <xsl:if test="string-length(Genre)">
             <xsl:choose>
@@ -247,6 +225,7 @@
 
 </xsl:template>
 
+<!--
 
 <xsl:template name="Bewertungen">
     <xsl:param name="str" select="."/>
@@ -262,6 +241,9 @@
 	</xsl:call-template>
     </xsl:if>
 </xsl:template>
+
+-->
+
 
 <xsl:template name="mapping">
     <xsl:param name="str" select="." />
