@@ -8,7 +8,7 @@
 #include "epgd.h"
 #include <math.h>
 
-#define TVM_VERSION  "0.1.4"
+#define TVM_VERSION  "0.1.5"
 
 //***************************************************************************
 // Tvm2

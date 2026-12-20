@@ -12,6 +12,16 @@
 	-->
 
 	<categories>
+		<!-- tvm marks every film with the keyword 'Spielfilm' (same as KzFilm = 1), it has to win
+		     against the genre keywords like 'Comedy', 'Kinder &amp; Jugend' or 'Zeichentrickfilm',
+		     otherwise most films get another category and aren't scraped as movie;
+		     documentaries stay 'Information' -->
+		<category name="Information">
+			<contains>dokumentarfilm</contains>
+		</category>
+		<category name="Spielfilm">
+			<contains>spielfilm</contains>
+		</category>
 		<category name="Serie">
 			<contains>reihe</contains>
 			<contains>serie</contains>
@@ -79,15 +89,23 @@
 		<category name="Information">
 			<contains>dokumenta</contains>
 		</category>
-		<category name="Spielfilm">
+		<!-- films are already caught by 'spielfilm' at the top, the remaining fiction genres are series
+		     (true crime documentaries 'Recht und Kriminalität' and adventure documentaries excepted) -->
+		<category name="Information">
+			<contains>kriminalität</contains>
+			<contains>actionabenteuer</contains>
+		</category>
+		<category name="Serie">
 			<contains>action</contains>
 			<contains>drama</contains>
-			<contains>film</contains>
 			<contains>fiction</contains>
 			<contains>horror</contains>
 			<contains>krimi</contains>
-			<contains>komödie</contains>
 			<contains>thriller</contains>
+		</category>
+		<category name="Spielfilm">
+			<contains>film</contains>
+			<contains>komödie</contains>
 			<contains>movie</contains>
 		</category>
 		<category name="Information">
