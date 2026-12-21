@@ -16,7 +16,7 @@
 
     <xsl:for-each select="//Sendung">
 
-      <xsl:if test="number(SendungID) = SendungID">
+      <xsl:if test="number(SendungID) = SendungID and number(translate(Dauer, ' ', '')) &gt; 0">
 
 	<event>
 
