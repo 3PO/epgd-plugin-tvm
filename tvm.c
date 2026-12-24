@@ -176,7 +176,7 @@ int Tvm2::ready()
 {
    static int count = na;
 
-   if (count == na)
+   if (count <= 0)       // the first channel may be added at runtime
    {
       char* where;
 
@@ -615,6 +615,55 @@ int Tvm2::cleanupAfter()
 }
 
 //***************************************************************************
+// Get Channels
+//  - all channels of the provider, the list has a header of three lines followed
+//    by name and id of each channel (one per line, ISO-8859-1)
+//***************************************************************************
+
+int Tvm2::getChannels(std::map<std::string,std::string>& channels)
+{
+   const char* url = "http://www.clickfinder.de/daten/onlinedata/cftv520/datainfo.txt";
+   MemoryStruct data;
+   int fileSize = 0;
+   std::vector<std::string> lines {""};
+
+   if (obj->downloadFile(url, fileSize, &data, timeout, userAgent()) != success)
+   {
+      tell(0, "Download of '%s' failed", url);
+      return fail;
+   }
+
+   for (size_t i = 0; i < data.size; i++)
+   {
+      unsigned char c = data.memory[i];
+
+      if (c == '\r')
+         lines.push_back("");
+      else if (c >= 0x80)
+      {
+         lines.back() += (char)(0xC0 | (c >> 6));
+         lines.back() += (char)(0x80 | (c & 0x3F));
+      }
+      else if (c >= ' ')
+         lines.back() += (char)c;
+   }
+
+   for (size_t i = 3; i + 1 < lines.size(); i += 2)
+   {
+      const std::string& id = lines[i+1];
+
+      // unexpected format, e.g. an error page
+
+      if (lines[i].empty() || id.empty() || id.length() > 10 || !isdigit((unsigned char)id[0]))
+         break;
+
+      channels[id] = lines[i];
+   }
+
+   return channels.empty() ? fail : success;
+}
+
+//***************************************************************************
 // Download Image File
 //***************************************************************************
 
@@ -797,3 +846,8 @@ int Tvm2::createXml(const char* extid, MemoryStruct* xmlData)
 //***************************************************************************
 
 extern "C" void* EPGPluginCreator () { return new Tvm2(); }
+
+extern "C" int EPGPluginChannels(Plugin* plugin, std::map<std::string,std::string>& channels)
+{
+   return static_cast<Tvm2*>(plugin)->getChannels(channels);
+}

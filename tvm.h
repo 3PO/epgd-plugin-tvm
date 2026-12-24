@@ -5,6 +5,10 @@
  *
  */
 
+#include <map>
+#include <string>
+#include <vector>
+
 #include "epgd.h"
 #include <math.h>
 
@@ -31,6 +35,7 @@ class Tvm2 : public Plugin
       int getPicture(const char* imagename, const char* fileRef, MemoryStruct* data);
       int processDay(int day, int fullupdate, Statistic* stat);
       int cleanupAfter();
+      int getChannels(std::map<std::string,std::string>& channels);
       const char* userAgent()   { return "Mozilla/4.0 (compatible; Clickfinder 5.3; Windows NT 5.2)"; }
 
       int ready();
